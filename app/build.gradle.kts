@@ -97,4 +97,8 @@ dependencies {
 
     //Coil
     implementation(libs.coil.compose)
+
+    //Logging Interceptor
+    implementation(libs.logging.interceptor)
+
 }

@@ -1,6 +1,7 @@
 package com.luis.soundify.di
 
 import android.content.Context
+import com.luis.soundify.BuildConfig
 import com.luis.soundify.data.DataConstants
 import com.luis.soundify.data.local.SecureStorage
 import com.luis.soundify.data.remote.SpotifyApiClient
@@ -17,6 +18,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -40,9 +42,17 @@ class AppModule {
         logInRepository: LogInRepository
     ): SpotifyApiClient {
 
+        val logging = HttpLoggingInterceptor()
+        if (BuildConfig.DEBUG) {
+            logging.level = HttpLoggingInterceptor.Level.BODY
+        } else {
+            logging.level = HttpLoggingInterceptor.Level.NONE
+        }
+
         val client = OkHttpClient.Builder()
             .authenticator(SpotifyAuthenticator(secureStorage, logInRepository))
             .addInterceptor(SpotifyAuthInterceptor(secureStorage))
+            .addInterceptor(logging)
             .build()
 
         return Retrofit
